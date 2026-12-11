@@ -54,7 +54,7 @@
 
 ## 🚀 Live Demo <a name="live-demo"></a>
 
-- [Live Demo Link](https://tajemouti-health-clinic.netlify.app/)
+- [Live Demo Link](https://health-clinic-app.netlify.app/)
 
 ## Kanban Board <a name="kanban-board"></a>
 
