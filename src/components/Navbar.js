@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { API_BASE_URL } from '../api/client';
-import { TRANSLATIONS } from '../i18n/translations';
+import { TRANSLATIONS, localizeUser } from '../i18n/translations';
 import { setLocale, toggleTheme } from '../features/ui/uiSlice';
 import { demoLogin, logout } from '../features/user/userSlice';
 
@@ -97,7 +97,7 @@ const Navbar = () => {
             {user ? (
               <div className="hidden sm:flex items-center gap-2">
                 <span className="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-tealclinical-mint dark:bg-tealclinical/20 text-tealclinical-dark dark:text-tealclinical-luminous">
-                  {user.name || user.username}
+                  {localizeUser(user, locale)}
                 </span>
                 <button
                   type="button"
@@ -170,7 +170,7 @@ const Navbar = () => {
                   }}
                   className="w-full py-2 rounded-xl border border-coralvital text-coralvital text-sm font-semibold"
                 >
-                  {t.nav.logout} ({user.username})
+                  {t.nav.logout} ({localizeUser(user, locale)})
                 </button>
               ) : (
                 <>

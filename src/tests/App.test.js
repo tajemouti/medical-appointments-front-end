@@ -10,7 +10,8 @@ import appointmentsReducer from '../features/appointments/appointmentsSlice';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import Home from '../components/Home';
-import { getDoctorPortrait, localizeDoctor } from '../i18n/translations';
+import HealthReference from '../components/HealthReference';
+import { getDoctorPortrait, localizeDoctor, localizeUser } from '../i18n/translations';
 
 const createTestStore = (preloadedState = {}) => configureStore({
   reducer: {
@@ -119,5 +120,27 @@ describe('Health Clinic Frontend', () => {
     const searchInput = screen.getByPlaceholderText(/Search doctor/i);
     fireEvent.change(searchInput, { target: { value: 'Cardiology' } });
     expect(searchInput.value).toBe('Cardiology');
+  });
+
+  test('renders localized Arabic Health Reference chips and user display name', () => {
+    const store = createTestStore();
+    store.dispatch(setLocale('ar'));
+
+    expect(localizeUser({ username: 'demo_patient', name: 'Samira El Amrani' }, 'ar')).toBe('سميرة العمراني');
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter>
+          <HealthReference />
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    expect(screen.getByText('إيبوبروفين')).toBeInTheDocument();
+    expect(screen.getByText('باراسيتامول')).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining('locale=ar'),
+      expect.any(Object),
+    );
   });
 });

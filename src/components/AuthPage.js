@@ -44,7 +44,7 @@ const AuthPage = () => {
           <h1 className="text-2xl font-extrabold text-ink dark:text-white">
             {isSignup ? t.auth.signupTitle : (
               <>
-                {t.auth.loginTitle} {locale === 'ar' && <span dir="ltr">Health Clinic</span>}
+                {t.auth.loginTitle} <span dir="ltr">Health Clinic</span>
               </>
             )}
           </h1>

@@ -1,14 +1,59 @@
 export const DOCTOR_PORTRAITS = [
-  { key: 'doctor-cardiology.jpg', label: 'Cardiology Portrait' },
-  { key: 'doctor-dermatology.jpg', label: 'Dermatology Portrait' },
-  { key: 'doctor-pediatrics.jpg', label: 'Pediatrics Portrait' },
-  { key: 'doctor-neurology.jpg', label: 'Neurology Portrait' },
-  { key: 'doctor-orthopedics.jpg', label: 'Orthopedics Portrait' },
-  { key: 'doctor-ophthalmology.jpg', label: 'Ophthalmology Portrait' },
-  { key: 'doctor-general.jpg', label: 'General Medicine Portrait' },
-  { key: 'doctor-dental.jpg', label: 'Dental Care Portrait' },
-  { key: 'default-doctor.jpg', label: 'Default Clinical Portrait' },
+  { key: 'doctor-cardiology.jpg', labels: { en: 'Cardiology', fr: 'Cardiologie', ar: 'طب القلب' } },
+  { key: 'doctor-dermatology.jpg', labels: { en: 'Dermatology', fr: 'Dermatologie', ar: 'طب الجلدية' } },
+  { key: 'doctor-pediatrics.jpg', labels: { en: 'Pediatrics', fr: 'Pédiatrie', ar: 'طب الأطفال' } },
+  { key: 'doctor-neurology.jpg', labels: { en: 'Neurology', fr: 'Neurologie', ar: 'طب الأعصاب' } },
+  { key: 'doctor-orthopedics.jpg', labels: { en: 'Orthopedics', fr: 'Orthopédie', ar: 'جراحة العظام' } },
+  { key: 'doctor-ophthalmology.jpg', labels: { en: 'Ophthalmology', fr: 'Ophtalmologie', ar: 'طب العيون' } },
+  { key: 'doctor-general.jpg', labels: { en: 'General Medicine', fr: 'Médecine Générale', ar: 'الطب العام' } },
+  { key: 'doctor-dental.jpg', labels: { en: 'Dental Care', fr: 'Soins Dentaires', ar: 'طب الأسنان' } },
+  { key: 'default-doctor.jpg', labels: { en: 'Default Portrait', fr: 'Portrait par défaut', ar: 'صورة افتراضية' } },
 ];
+
+const DAY_TRANSLATIONS = {
+  Monday: { en: 'Monday', fr: 'Lundi', ar: 'الاثنين' },
+  Tuesday: { en: 'Tuesday', fr: 'Mardi', ar: 'الثلاثاء' },
+  Wednesday: { en: 'Wednesday', fr: 'Mercredi', ar: 'الأربعاء' },
+  Thursday: { en: 'Thursday', fr: 'Jeudi', ar: 'الخميس' },
+  Friday: { en: 'Friday', fr: 'Vendredi', ar: 'الجمعة' },
+  Saturday: { en: 'Saturday', fr: 'Samedi', ar: 'السبت' },
+  Sunday: { en: 'Sunday', fr: 'Dimanche', ar: 'الأحد' },
+};
+
+const LANGUAGE_TRANSLATIONS = {
+  English: { en: 'English', fr: 'Anglais', ar: 'الإنجليزية' },
+  French: { en: 'French', fr: 'Français', ar: 'الفرنسية' },
+  Arabic: { en: 'Arabic', fr: 'Arabe', ar: 'العربية' },
+  Spanish: { en: 'Spanish', fr: 'Espagnol', ar: 'الإسبانية' },
+};
+
+const SEEDED_USER_FALLBACK = {
+  demo_patient: { en: 'Samira El Amrani', fr: 'Samira El Amrani', ar: 'سميرة العمراني' },
+  clinic_admin: { en: 'Dr. Karim Mansouri', fr: 'Dr Karim Mansouri', ar: 'د. كريم منصوري' },
+  adam_bennani: { en: 'Adam Bennani', fr: 'Adam Bennani', ar: 'آدم بناني' },
+};
+
+export const localizeDay = (day, locale = 'en') => (DAY_TRANSLATIONS[day] && DAY_TRANSLATIONS[day][locale]) || day;
+
+export const localizeLanguage = (lang, locale = 'en') => (LANGUAGE_TRANSLATIONS[lang] && LANGUAGE_TRANSLATIONS[lang][locale]) || lang;
+
+export const localizeUser = (user, locale = 'en') => {
+  if (!user) return '';
+  if (user.translations && user.translations[locale]) return user.translations[locale];
+  if (user.username && SEEDED_USER_FALLBACK[user.username]) {
+    return SEEDED_USER_FALLBACK[user.username][locale] || user.name || user.username;
+  }
+  return user.name || user.username || '';
+};
+
+export const localizeReview = (review, locale = 'en') => {
+  if (!review) return {};
+  return {
+    ...review,
+    displayAuthor: (review.author_translations && review.author_translations[locale]) || review.author_name,
+    displayComment: (review.comment_translations && review.comment_translations[locale]) || review.comment,
+  };
+};
 
 export const getDoctorPortrait = (doctor) => {
   if (!doctor) return '/images/doctors/default-doctor.jpg';
@@ -28,6 +73,21 @@ export const localizeDoctor = (doctor, locale = 'en') => {
     displayBio: tr.bio || doctor.bio,
     displayAddress: tr.clinic_address || doctor.clinic_address || doctor.address,
   };
+};
+
+export const HEALTH_REF_CHIPS = {
+  meds: [
+    { key: 'ibuprofen', labels: { en: 'Ibuprofen', fr: 'Ibuprofène', ar: 'إيبوبروفين' } },
+    { key: 'acetaminophen', labels: { en: 'Acetaminophen', fr: 'Paracétamol', ar: 'باراسيتامول' } },
+    { key: 'amoxicillin', labels: { en: 'Amoxicillin', fr: 'Amoxicilline', ar: 'أموكسيسيلين' } },
+    { key: 'loratadine', labels: { en: 'Loratadine', fr: 'Loratadine', ar: 'لوراتادين' } },
+  ],
+  conds: [
+    { key: 'migraine', labels: { en: 'Migraine', fr: 'Migraine', ar: 'الشقيقة (الصداع النصفي)' } },
+    { key: 'asthma', labels: { en: 'Asthma', fr: 'Asthme', ar: 'الربو' } },
+    { key: 'hypertension', labels: { en: 'Hypertension', fr: 'Hypertension', ar: 'ارتفاع ضغط الدم' } },
+    { key: 'diabetes', labels: { en: 'Diabetes', fr: 'Diabète', ar: 'داء السكري' } },
+  ],
 };
 
 export const TRANSLATIONS = {
@@ -61,6 +121,7 @@ export const TRANSLATIONS = {
       allSpecialties: 'All Specialties',
       allCities: 'All Cities',
       maxFee: 'Max Fee',
+      upTo: 'Up to',
       minRating: 'Min Rating',
       sortBy: 'Sort By',
       sortRating: 'Highest Rated',
@@ -88,6 +149,7 @@ export const TRANSLATIONS = {
       yourRating: 'Your Rating',
       yourComment: 'Share your visit experience...',
       submitReview: 'Publish Review',
+      reviewError: 'Unable to publish review. Please try again.',
       signInToReview: 'Sign in or click Try Live Demo to leave a review.',
       bookWithDoctor: 'Book Appointment',
       minutes: 'min',
@@ -107,6 +169,8 @@ export const TRANSLATIONS = {
       notesPlaceholder: 'Mention symptoms, questions, or preparation notes...',
       confirm: 'Confirm Appointment',
       success: 'Appointment confirmed! Redirecting to My Appointments...',
+      selectError: 'Please select a specialist, date, and available time slot.',
+      confirmError: 'Could not confirm reservation. Please try another slot.',
       loginRequired: 'Sign in or try the 1-click Demo Patient account to confirm your booking.',
     },
     appointments: {
@@ -139,6 +203,8 @@ export const TRANSLATIONS = {
       bio: 'Clinical Biography',
       portrait: 'Select Portrait',
       addButton: 'Add Specialist',
+      addedSuccess: 'Specialist added to the clinic directory.',
+      addError: 'Unable to add specialist. Please verify all fields.',
       remove: 'Remove',
       restore: 'Restore',
       removedBadge: 'Removed',
@@ -149,8 +215,8 @@ export const TRANSLATIONS = {
       subtitle: 'Live clinical lookups powered by OpenFDA Drug Labels and NIH / NLM ClinicalTables via our Rails API proxy.',
       medsTab: 'Medications (OpenFDA)',
       condsTab: 'Conditions (NIH)',
-      medPlaceholder: 'Search medication (e.g., ibuprofen, acetaminophen, amoxicillin)...',
-      condPlaceholder: 'Search condition (e.g., migraine, hypertension, eczema)...',
+      medPlaceholder: 'Search medication (e.g., Ibuprofen, Acetaminophen, Amoxicillin)...',
+      condPlaceholder: 'Search condition (e.g., Migraine, Asthma, Hypertension)...',
       search: 'Search',
       purpose: 'Purpose & Indications',
       dosage: 'Dosage Summary',
@@ -158,6 +224,7 @@ export const TRANSLATIONS = {
       manufacturer: 'Manufacturer',
       source: 'Source',
       icdCode: 'ICD-10',
+      noResults: 'No matching medical records found.',
     },
     ai: {
       title: 'AI Care Navigator',
@@ -174,9 +241,16 @@ export const TRANSLATIONS = {
       urgencySoon: 'See Doctor Soon',
       urgencyUrgent: 'Urgent Care Needed',
       suggestions: 'Quick symptom ideas:',
+      sourceFallback: 'Clinical Engine',
+      quickSymptoms: [
+        'Recurring throbbing migraine headache with light sensitivity',
+        'Mild itchy eczema skin rash on forearms',
+        'Knee joint pain and stiffness after running',
+        'Routine pediatric checkup and fever monitoring for child',
+      ],
     },
     auth: {
-      loginTitle: 'Welcome Back to Health Clinic',
+      loginTitle: 'Welcome Back to',
       signupTitle: 'Create Your Patient Account',
       username: 'Username',
       name: 'Full Name',
@@ -198,6 +272,7 @@ export const TRANSLATIONS = {
       authorName: 'Ajrass Tajemouti',
       installApp: 'Install App',
       swagger: 'API Docs (Swagger)',
+      github: 'GitHub',
     },
   },
   fr: {
@@ -230,6 +305,7 @@ export const TRANSLATIONS = {
       allSpecialties: 'Toutes Spécialités',
       allCities: 'Toutes Villes',
       maxFee: 'Tarif Max',
+      upTo: 'Jusqu\'à',
       minRating: 'Note Min',
       sortBy: 'Trier par',
       sortRating: 'Mieux Notés',
@@ -257,6 +333,7 @@ export const TRANSLATIONS = {
       yourRating: 'Votre Note',
       yourComment: 'Partagez votre expérience de consultation...',
       submitReview: 'Publier l\'Avis',
+      reviewError: 'Impossible de publier l\'avis. Veuillez réessayer.',
       signInToReview: 'Connectez-vous ou utilisez la Démo pour publier un avis.',
       bookWithDoctor: 'Prendre Rendez-vous',
       minutes: 'min',
@@ -276,6 +353,8 @@ export const TRANSLATIONS = {
       notesPlaceholder: 'Décrivez vos symptômes ou questions...',
       confirm: 'Confirmer le Rendez-vous',
       success: 'Rendez-vous confirmé ! Redirection vers Mes Rendez-vous...',
+      selectError: 'Veuillez choisir un spécialiste, une date et un créneau disponible.',
+      confirmError: 'Impossible de confirmer la réservation. Essayez un autre créneau.',
       loginRequired: 'Connectez-vous ou cliquez sur Démo Patient pour confirmer votre réservation.',
     },
     appointments: {
@@ -308,6 +387,8 @@ export const TRANSLATIONS = {
       bio: 'Biographie Clinique',
       portrait: 'Choisir un Portrait',
       addButton: 'Ajouter le Spécialiste',
+      addedSuccess: 'Spécialiste ajouté à l\'annuaire clinique.',
+      addError: 'Impossible d\'ajouter le spécialiste. Vérifiez les champs.',
       remove: 'Retirer',
       restore: 'Restaurer',
       removedBadge: 'Retiré',
@@ -318,8 +399,8 @@ export const TRANSLATIONS = {
       subtitle: 'Recherches médicales en direct via OpenFDA et NIH ClinicalTables à travers notre proxy Rails.',
       medsTab: 'Médicaments (OpenFDA)',
       condsTab: 'Pathologies (NIH)',
-      medPlaceholder: 'Rechercher un médicament (ex: ibuprofen, amoxicillin)...',
-      condPlaceholder: 'Rechercher une pathologie (ex: migraine, hypertension)...',
+      medPlaceholder: 'Rechercher un médicament (ex : Ibuprofène, Paracétamol, Amoxicilline)...',
+      condPlaceholder: 'Rechercher une pathologie (ex : Migraine, Asthme, Hypertension)...',
       search: 'Rechercher',
       purpose: 'Indications',
       dosage: 'Posologie',
@@ -327,12 +408,13 @@ export const TRANSLATIONS = {
       manufacturer: 'Laboratoire',
       source: 'Source',
       icdCode: 'CIM-10',
+      noResults: 'Aucune fiche médicale correspondante trouvée.',
     },
     ai: {
       title: 'Navigateur de Soins IA',
       subtitle: 'Décrivez vos symptômes pour obtenir la spécialité recommandée, le niveau d\'urgence et les médecins correspondants.',
       label: 'Décrivez vos symptômes',
-      placeholder: 'Ex: Migraine pulsatile récurrente avec sensibilité à la lumière depuis deux jours...',
+      placeholder: 'Ex : Migraine pulsatile récurrente avec sensibilité à la lumière depuis deux jours...',
       analyze: 'Analyser et Trouver des Spécialistes',
       analyzing: 'Analyse en cours...',
       recommended: 'Spécialité Recommandée',
@@ -343,9 +425,16 @@ export const TRANSLATIONS = {
       urgencySoon: 'Consultation Rapide',
       urgencyUrgent: 'Urgence Médicale',
       suggestions: 'Exemples rapides :',
+      sourceFallback: 'Moteur Clinique',
+      quickSymptoms: [
+        'Migraine pulsatile récurrente avec sensibilité à la lumière',
+        'Éruption cutanée légère d\'eczéma avec démangeaisons',
+        'Douleur et raideur au genou après la course',
+        'Bilan pédiatrique et suivi de fièvre chez un enfant',
+      ],
     },
     auth: {
-      loginTitle: 'Bon Retour sur Health Clinic',
+      loginTitle: 'Bon Retour sur',
       signupTitle: 'Créer votre Compte Patient',
       username: 'Nom d\'utilisateur',
       name: 'Nom Complet',
@@ -367,6 +456,7 @@ export const TRANSLATIONS = {
       authorName: 'Ajrass Tajemouti',
       installApp: 'Installer l\'App',
       swagger: 'Docs API (Swagger)',
+      github: 'GitHub',
     },
   },
   ar: {
@@ -395,10 +485,11 @@ export const TRANSLATIONS = {
       statsVisits: 'مواعيد محجوزة',
     },
     filters: {
-      searchPlaceholder: 'ابحث عن طبيب أو تخصص أو مدينة (EN / FR / AR)...',
+      searchPlaceholder: 'ابحث عن طبيب أو تخصص أو مدينة...',
       allSpecialties: 'جميع التخصصات',
       allCities: 'جميع المدن',
       maxFee: 'أقصى رسوم',
+      upTo: 'حتى',
       minRating: 'أدنى تقييم',
       sortBy: 'ترتيب حسب',
       sortRating: 'الأعلى تقييماً',
@@ -426,6 +517,7 @@ export const TRANSLATIONS = {
       yourRating: 'تقييمك',
       yourComment: 'شارك تجربتك مع الطبيب...',
       submitReview: 'نشر التقييم',
+      reviewError: 'تعذر نشر التقييم. يرجى المحاولة مرة أخرى.',
       signInToReview: 'سجل الدخول أو استخدم التجربة الفورية لكتابة تقييم.',
       bookWithDoctor: 'حجز موعد الآن',
       minutes: 'دقيقة',
@@ -445,6 +537,8 @@ export const TRANSLATIONS = {
       notesPlaceholder: 'اذكر الأعراض أو الأسئلة التي تود طرحها...',
       confirm: 'تأكيد الحجز',
       success: 'تم تأكيد الموعد بنجاح! جارٍ التحويل إلى مواعيدي...',
+      selectError: 'يرجى اختيار الطبيب والتاريخ ووقت متاح.',
+      confirmError: 'تعذر تأكيد الحجز. يرجى اختيار وقت آخر.',
       loginRequired: 'سجل الدخول أو اضغط على تجربة المريض الفورية لتأكيد الحجز.',
     },
     appointments: {
@@ -477,6 +571,8 @@ export const TRANSLATIONS = {
       bio: 'نبذة مهنية',
       portrait: 'اختر صورة الطبيب',
       addButton: 'إضافة الطبيب',
+      addedSuccess: 'تمت إضافة الطبيب إلى الدليل بنجاح.',
+      addError: 'تعذر إضافة الطبيب. يرجى التحقق من جميع الحقول.',
       remove: 'إخفاء',
       restore: 'استعادة',
       removedBadge: 'مخفي',
@@ -487,8 +583,8 @@ export const TRANSLATIONS = {
       subtitle: 'بحث مباشر في قاعدة بيانات الأدوية OpenFDA والحالات الطبية NIH عبر خادم Rails.',
       medsTab: 'الأدوية (OpenFDA)',
       condsTab: 'الحالات الطبية (NIH)',
-      medPlaceholder: 'ابحث عن دواء (مثل: ibuprofen, amoxicillin)...',
-      condPlaceholder: 'ابحث عن حالة طبية (مثل: migraine, hypertension)...',
+      medPlaceholder: 'ابحث عن دواء (مثل: إيبوبروفين، باراسيتامول، أموكسيسيلين)...',
+      condPlaceholder: 'ابحث عن حالة طبية (مثل: الشقيقة، الربو، ارتفاع ضغط الدم)...',
       search: 'بحث',
       purpose: 'دواعي الاستعمال',
       dosage: 'ملخص الجرعة',
@@ -496,6 +592,7 @@ export const TRANSLATIONS = {
       manufacturer: 'الشركة المصنعة',
       source: 'المصدر',
       icdCode: 'رمز ICD-10',
+      noResults: 'لم يتم العثور على سجلات طبية مطابقة.',
     },
     ai: {
       title: 'المساعد الطبي الذكي',
@@ -512,6 +609,13 @@ export const TRANSLATIONS = {
       urgencySoon: 'استشارة قريبة',
       urgencyUrgent: 'رعاية عاجلة',
       suggestions: 'أمثلة سريعة:',
+      sourceFallback: 'محرك التوجيه السريري',
+      quickSymptoms: [
+        'صداع نصفي نابض متكرر مع حساسية للضوء',
+        'طفح جلدي خفيف وإكزيما مع حكة في الذراعين',
+        'ألم وتيبس في مفصل الركبة بعد الجري',
+        'فحص روتيني للأطفال ومتابعة ارتفاع الحرارة',
+      ],
     },
     auth: {
       loginTitle: 'مرحباً بعودتك إلى',
@@ -536,6 +640,7 @@ export const TRANSLATIONS = {
       authorName: 'أجرس التجمعتي',
       installApp: 'تثبيت التطبيق',
       swagger: 'توثيق API (Swagger)',
+      github: 'جيت هب',
     },
   },
 };

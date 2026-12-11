@@ -59,7 +59,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               className="font-semibold hover:text-tealclinical"
             >
-              GitHub
+              {t.footer.github}
             </a>
           </p>
 

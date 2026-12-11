@@ -59,7 +59,7 @@ const BookAppointment = () => {
       return;
     }
     if (!doctorId || !date || !timeSlot) {
-      setError('Please select a specialist, date, and available time slot.');
+      setError(t.booking.selectError);
       return;
     }
 
@@ -78,7 +78,7 @@ const BookAppointment = () => {
       setSuccess(t.booking.success);
       setTimeout(() => navigate('/appointments'), 1100);
     } else {
-      setError(result.payload || 'Could not confirm reservation.');
+      setError(result.payload || t.booking.confirmError);
     }
   };
 

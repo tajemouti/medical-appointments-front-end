@@ -50,9 +50,9 @@ const ManageDoctors = () => {
         bio: '',
         image_key: 'doctor-cardiology.jpg',
       });
-      setMessage('Specialist added to directory.');
+      setMessage(t.manage.addedSuccess);
     } else {
-      setMessage(result.payload || 'Unable to add specialist.');
+      setMessage(result.payload || t.manage.addError);
     }
   };
 
@@ -156,7 +156,7 @@ const ManageDoctors = () => {
                 >
                   <img
                     src={`/images/doctors/${portrait.key}`}
-                    alt={portrait.label}
+                    alt={portrait.labels[locale] || portrait.labels.en}
                     className="w-full h-16 object-cover object-top"
                   />
                 </button>

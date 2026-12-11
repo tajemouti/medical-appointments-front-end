@@ -5,13 +5,6 @@ import { apiRequest } from '../api/client';
 import { fetchDoctors } from '../features/doctors/doctorsSlice';
 import { TRANSLATIONS, getDoctorPortrait, localizeDoctor } from '../i18n/translations';
 
-const QUICK_SYMPTOMS = [
-  'Recurring throbbing migraine headache with light sensitivity',
-  'Mild itchy eczema skin rash on forearms',
-  'Knee joint pain and stiffness after running',
-  'Routine pediatric checkup and fever monitoring for child',
-];
-
 const AiNavigator = () => {
   const dispatch = useDispatch();
   const { locale } = useSelector((state) => state.ui);
@@ -37,14 +30,14 @@ const AiNavigator = () => {
     }
     const timer = setTimeout(async () => {
       try {
-        const data = await apiRequest(`/api/v1/health_reference/conditions?q=${encodeURIComponent(symptoms.trim().split(' ').slice(-1)[0])}`);
+        const data = await apiRequest(`/api/v1/health_reference/conditions?q=${encodeURIComponent(symptoms.trim().split(' ').slice(-1)[0])}&locale=${encodeURIComponent(locale)}`);
         setNihSuggestions((data.results || []).slice(0, 4));
       } catch (e) {
         setNihSuggestions([]);
       }
     }, 350);
     return () => clearTimeout(timer);
-  }, [symptoms]);
+  }, [symptoms, locale]);
 
   const handleAnalyze = async (e) => {
     e.preventDefault();
@@ -117,7 +110,7 @@ const AiNavigator = () => {
         <div className="space-y-2">
           <span className="text-xs text-slate-500 font-semibold">{t.ai.suggestions}</span>
           <div className="flex flex-wrap gap-2">
-            {QUICK_SYMPTOMS.map((sample) => (
+            {(t.ai.quickSymptoms || []).map((sample) => (
               <button
                 key={sample}
                 type="button"
@@ -155,7 +148,7 @@ const AiNavigator = () => {
                 {urgencyBadge(result.urgencyLevel).label}
               </span>
               <span className="px-2.5 py-1 rounded-lg font-mono text-[11px] bg-porcelain dark:bg-nightshift-canvas border border-mist dark:border-nightshift-border">
-                {result.source}
+                {result.source === 'clinical_fallback' ? t.ai.sourceFallback : result.source}
               </span>
             </div>
           </div>

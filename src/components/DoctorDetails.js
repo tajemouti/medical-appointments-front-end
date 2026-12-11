@@ -3,7 +3,9 @@ import { Link, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchDoctorById, submitReview } from '../features/doctors/doctorsSlice';
 import { demoLogin } from '../features/user/userSlice';
-import { TRANSLATIONS, getDoctorPortrait, localizeDoctor } from '../i18n/translations';
+import {
+  TRANSLATIONS, getDoctorPortrait, localizeDay, localizeDoctor, localizeLanguage, localizeReview,
+} from '../i18n/translations';
 import ClinicMap from './ClinicMap';
 
 const DoctorDetails = () => {
@@ -34,7 +36,7 @@ const DoctorDetails = () => {
       setComment('');
       setRating(5);
     } else {
-      setReviewError(result.payload || 'Unable to submit review.');
+      setReviewError(result.payload || t.details.reviewError);
     }
   };
 
@@ -107,10 +109,10 @@ const DoctorDetails = () => {
 
             <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
               <div>
-                <strong>{t.details.languages}:</strong> {(doc.languages || []).join(' • ')}
+                <strong>{t.details.languages}:</strong> {(doc.languages || []).map((l) => localizeLanguage(l, locale)).join(' • ')}
               </div>
               <div>
-                <strong>{t.details.availableDays}:</strong> {(doc.available_days || []).join(', ')}
+                <strong>{t.details.availableDays}:</strong> {(doc.available_days || []).map((d) => localizeDay(d, locale)).join(', ')}
               </div>
             </div>
 
@@ -194,20 +196,23 @@ const DoctorDetails = () => {
         )}
 
         <div className="space-y-3">
-          {(doc.reviews || []).map((rev) => (
-            <div
-              key={rev.id}
-              className="p-4 rounded-2xl border border-mist dark:border-nightshift-border bg-porcelain/50 dark:bg-nightshift-canvas/60 space-y-1.5"
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-sm">{rev.author_name}</span>
-                <span className="text-xs font-mono font-bold text-amber-500">
-                  {'★'.repeat(rev.rating)}
-                </span>
+          {(doc.reviews || []).map((rawRev) => {
+            const rev = localizeReview(rawRev, locale);
+            return (
+              <div
+                key={rev.id}
+                className="p-4 rounded-2xl border border-mist dark:border-nightshift-border bg-porcelain/50 dark:bg-nightshift-canvas/60 space-y-1.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-sm">{rev.displayAuthor}</span>
+                  <span className="text-xs font-mono font-bold text-amber-500">
+                    {'★'.repeat(rev.rating)}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-600 dark:text-slate-300">{rev.displayComment}</p>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-300">{rev.comment}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

@@ -130,7 +130,9 @@ const Home = () => {
           >
             <option value="">{t.filters.allSpecialties}</option>
             {(stats?.specialties || []).map((spec) => (
-              <option key={spec} value={spec}>{spec}</option>
+              <option key={spec} value={spec}>
+                {(stats?.specialties_translations?.[spec]?.[locale]) || spec}
+              </option>
             ))}
           </select>
 
@@ -142,7 +144,9 @@ const Home = () => {
           >
             <option value="">{t.filters.allCities}</option>
             {(stats?.cities || []).map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>
+                {(stats?.cities_translations?.[c]?.[locale]) || c}
+              </option>
             ))}
           </select>
 
@@ -153,9 +157,9 @@ const Home = () => {
             className="px-3 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm"
           >
             <option value="">{t.filters.maxFee}</option>
-            <option value="80">&le; $80</option>
-            <option value="100">&le; $100</option>
-            <option value="120">&le; $120</option>
+            <option value="80">{t.filters.upTo} $80</option>
+            <option value="100">{t.filters.upTo} $100</option>
+            <option value="120">{t.filters.upTo} $120</option>
           </select>
 
           <select
