@@ -1,5 +1,13 @@
 <a name="readme-top"></a>
 
+<div align="center">
+  <img src="public/brand/ajrass-logo-3d.svg" alt="Ajrass Brand Logo" width="120" />
+  <h1>Health Clinic</h1>
+  <p><strong>React 18 + Redux Toolkit + Tailwind CSS + Leaflet OpenStreetMap &bull; Trilingual (EN / FR / AR RTL) &bull; OpenFDA &amp; NIH Medical Reference &bull; AI Care Navigator &bull; PWA</strong></p>
+</div>
+
+---
+
 # 📗 Table of Contents
 
 - [📖 About the Project](#about-project)
@@ -24,23 +32,25 @@
 
 # 📖 Health Clinic <a name="about-project"></a>
 
-**Health Clinic** This repository contains the React/Redux front-end application for the "Doctor Appointments" capstone project. The front-end provides an intuitive user interface for interacting with the booking system. Users can log in with a username, browse a list of doctors, view detailed information about specific doctors, reserve appointments, add new doctors, and manage existing doctors. The application is designed to be responsive, offering a seamless experience on both desktop and mobile devices. The front-end communicates with the Rails back-end API to ensure a cohesive and efficient user experience.
+**Health Clinic** is the modern React + Redux Toolkit front-end application for the **Health Clinic** medical appointments platform. Styled with the **Clinical Serenity** design system (Porcelain, Medical Teal & Vital Coral, plus **Night Shift Clinic** dark mode), it connects to the Ruby on Rails 7.2 API to deliver a trilingual (`EN` / `FR` / `عربي` RTL) specialist directory, interactive **Leaflet OpenStreetMap** clinic locations, verified patient reviews, a live-slot appointment booking wizard, `.ics` calendar export, real **OpenFDA** & **NIH ClinicalTables** medical reference lookups, an **AI Care Navigator**, a Render cold-start wake-up loader, and full PWA support.
 
 ## 🛠 Built With <a name="built-with"></a>
-React, redux, node, Visual Studia Code, WSL
 
 ### Tech Stack <a name="tech-stack"></a>
 
-- **React**
-- **Redux**
-- **WSL**
+- **React 18 & Redux Toolkit**
+- **Tailwind CSS** (Light & Night Shift Clinic Dark Mode)
+- **Leaflet + OpenStreetMap**
+- **Progressive Web App (Manifest + Service Worker)**
 
 ### Key Features <a name="key-features"></a>
 
-- **User Interface**
-- **Responsive Design**
-- **Reservation Workflow**
-- **Doctor Management**
+- **Editorial Medical Home & Specialist Directory:** Live clinic stats, 1-click Demo Patient login, trilingual search, specialty/city/fee/rating filters, sort controls, and bundled high-resolution doctor portraits.
+- **Rich Doctor Profile + Interactive Clinic Map + Reviews:** Experience, languages, consultation duration, Leaflet clinic map, and verified patient reviews with live rating updates.
+- **Smart Appointment Booking Wizard & Dashboard:** Live available time slots (double-booking protected), In-Person / Telehealth mode, Upcoming/Past/Cancelled tabs, inline Reschedule modal, Cancel, and 1-click `.ics` calendar export.
+- **Health Reference Hub (OpenFDA & NIH):** Real-time medication label and medical condition lookup via the Rails API proxy.
+- **AI Care Navigator:** Symptom analysis with NIH condition suggestions, specialty routing, urgency badge, and matched specialists.
+- **Full Trilingual (`EN` / `FR` / `AR` RTL) + Direct Swagger API Explorer Link.**
 
 ## 🚀 Live Demo <a name="live-demo"></a>
 
@@ -57,45 +67,43 @@ React, redux, node, Visual Studia Code, WSL
 
 ### Setup <a name="setup"></a>
 
-In order to use this project.. Clone this repository to your desired folder by pasting this command in your command line interface:
+Clone this repository:
 
-```
-  git clone https://github.com/tajemouti/medical-appointments-front-end.git
+```bash
+git clone https://github.com/tajemouti/medical-appointments-front-end.git
+cd medical-appointments-front-end
 ```
 
-  You can also clone the back-end project using the following command:
+You can also clone the back-end API project:
 
-```
-  git clone https://github.com/tajemouti/medical-appointments-back-end.git
+```bash
+git clone https://github.com/tajemouti/medical-appointments-back-end.git
 ```
 
 ### Prerequisites <a name="prerequisites"></a>
 
-  Node
-  Git
+- Node.js 18+
+- npm
 
 ### Install <a name="install"></a>
 
-To install the project's dependencies, run:
-
-```
-  npm install
+```bash
+cp .env.example .env
+npm install --legacy-peer-deps
 ```
 
 ### Usage <a name="usage"></a>
 
-To run the project, execute the following command:
-
-```
-  npm start
+```bash
+npm start
 ```
 
-### Run tests <a name="run tests"></a>
+### Run tests <a name="run-tests"></a>
 
-To test, run:
-
-```
-  npm test
+```bash
+npm test -- --watchAll=false
+npm run lint
+npm run build
 ```
 
 ### Back-end API Project <a name="back-end"></a>
@@ -109,14 +117,13 @@ Back-end API project [link](https://github.com/tajemouti/medical-appointments-ba
 - GitHub: [@Shah](https://github.com/shahzaman900)
 - GitHub: [@Wonde](https://github.com/wacoo)
 - GitHub: [@Enoch](https://github.com/Bettenoch)
-- GitHub: [@Ajrass](https://github.com/tajemouti)
+- GitHub: [@Ajrass](https://github.com/tajemouti) — Portfolio: [ajrass.vercel.app](https://ajrass.vercel.app)
 
 ## 🔭 Future Features <a name="future-features"></a>
 
-- **Enhanced User Profile**
-- **Appointment Calendar**
-- **Real-time Updates**
-- **User Reviews and Feedback**
+- **Enhanced Patient Health Records**
+- **Live Telehealth Video Rooms**
+- **Push Appointment Reminders**
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -142,6 +149,6 @@ We would like to thank [Murat Korkmaz](https://www.behance.net/muratk) for the o
 
 ## 📝 License <a name="license"></a>
 
-This project is [MIT](/LICENSE) license.
+This project is [MIT](/LICENSE) licensed.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

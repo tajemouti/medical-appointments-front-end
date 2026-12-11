@@ -1,139 +1,270 @@
-import { CircularProgress } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import NavigationBar from './NavigationBar';
-import { fetchDoctors } from '../features/doctors/doctorsSlice';
-import x from '../images/x.svg';
-import DoctorDetails from './DoctorDetails';
+import { fetchDoctors, fetchStats } from '../features/doctors/doctorsSlice';
+import { demoLogin } from '../features/user/userSlice';
+import { TRANSLATIONS, getDoctorPortrait, localizeDoctor } from '../i18n/translations';
 
-function Home() {
+const Home = () => {
   const dispatch = useDispatch();
-  const fetchedDoctors = useSelector((state) => state.doctors.doctors);
-  const [startIndex, setStartIndex] = useState(0);
-  const [selectedDoctor, setSelectedDoctor] = useState(null);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [loading, setLoading] = useState(true);
+  const { locale } = useSelector((state) => state.ui);
+  const { user, loading: authLoading } = useSelector((state) => state.user);
+  const { items: doctors, stats, loading } = useSelector((state) => state.doctors);
+  const t = TRANSLATIONS[locale] || TRANSLATIONS.en;
+
+  const [search, setSearch] = useState('');
+  const [specialization, setSpecialization] = useState('');
+  const [city, setCity] = useState('');
+  const [maxFee, setMaxFee] = useState('');
+  const [minRating, setMinRating] = useState('');
+  const [sort, setSort] = useState('rating_desc');
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        await dispatch(fetchDoctors());
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    dispatch(fetchStats());
   }, [dispatch]);
 
-  let displayDoctors = [];
-  if (fetchedDoctors && fetchedDoctors.length > 3) {
-    displayDoctors = isMobile
-      ? fetchedDoctors.slice(startIndex, startIndex + 1)
-      : fetchedDoctors.slice(startIndex, startIndex + 3);
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      dispatch(fetchDoctors({
+        search,
+        specialization,
+        city,
+        max_fee: maxFee,
+        min_rating: minRating,
+        sort,
+      }));
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [dispatch, search, specialization, city, maxFee, minRating, sort]);
 
-  const handleNextClick = () => {
-    if (startIndex + (isMobile ? 1 : 3) < fetchedDoctors.length) {
-      setStartIndex(startIndex + 1);
-    }
+  const resetFilters = () => {
+    setSearch('');
+    setSpecialization('');
+    setCity('');
+    setMaxFee('');
+    setMinRating('');
+    setSort('rating_desc');
   };
-
-  const handlePrevClick = () => {
-    if (startIndex > 0) {
-      setStartIndex(startIndex - 1);
-    }
-  };
-
-  const handleDoctorClick = (doctor) => {
-    setSelectedDoctor(doctor);
-  };
-
-  const handleBackButton = () => {
-    setSelectedDoctor(null);
-  };
-
-  const hasDoctorsOnLeft = startIndex > 0;
-  const hasDoctorsOnRight = startIndex + (isMobile ? 1 : 3) < fetchedDoctors?.length;
 
   return (
-    <>
-      {loading ? (
-        <div className="flex items-center justify-center h-screen">
-          <CircularProgress />
-        </div>
-      ) : (
-        <div className="flex flex-row h-[100dvh] justify-center md:w-[100dvw] md:flex md:flex-row">
-          <div className="md:flex md:w-[15%]">
-            <NavigationBar />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      {/* Editorial Clinical Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border p-7 sm:p-10 shadow-sm">
+        <div className="grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-tealclinical-mint dark:bg-tealclinical/20 text-tealclinical-dark dark:text-tealclinical-luminous">
+              <span className="w-2 h-2 rounded-full bg-tealclinical" />
+              {t.hero.badge}
+            </span>
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-ink dark:text-white leading-tight">
+              {t.hero.title}
+            </h1>
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+              {t.hero.subtitle}
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              {!user && (
+                <button
+                  type="button"
+                  disabled={authLoading}
+                  onClick={() => dispatch(demoLogin())}
+                  className="px-6 py-3 rounded-2xl bg-tealclinical hover:bg-tealclinical-dark text-white font-bold text-sm shadow-sm transition-colors"
+                >
+                  {t.hero.tryDemo}
+                </button>
+              )}
+              <Link
+                to="/ai-navigator"
+                className="px-6 py-3 rounded-2xl bg-porcelain dark:bg-nightshift-canvas border border-mist dark:border-nightshift-border hover:border-tealclinical font-bold text-sm text-ink dark:text-white transition-colors"
+              >
+                {t.hero.askAi}
+              </Link>
+              <Link
+                to="/book"
+                className="px-6 py-3 rounded-2xl border border-tealclinical/40 text-tealclinical-dark dark:text-tealclinical-luminous hover:bg-tealclinical-mint/40 font-bold text-sm transition-colors"
+              >
+                {t.nav.book}
+              </Link>
+            </div>
           </div>
-          <div className="flex flex-col md:w-[85%] w-[100%] bg-white justify-center items-center ">
-            {selectedDoctor ? (
-              <DoctorDetails doctor={selectedDoctor} backButton={handleBackButton} />
-            ) : (
-              <>
-                <h1 className="text-slate-800 text-4xl font-bold font-['Inter'] leading-[44px] m-8">Our Doctors</h1>
-                <div className="flex flex-col md:flex md:flex-row md:justify-center md:items-center gap-4">
-                  {displayDoctors.map((doctor) => (
-                    <button
-                      key={doctor.id}
-                      type="button"
-                      onClick={() => handleDoctorClick(doctor)}
-                      className="flex items-center justify-center flex-col p-4 rounded-xl gap-4 border-2 border-gray-100 flex-1 "
-                    >
-                      <div className="gap-4">
-                        <img className="w-[189px] h-[189px] rounded-full" src={doctor.picture} alt="" />
-                      </div>
-                      <div className=" flex flex-col justify-center gap-2">
-                        <h2 className="text-slate-800 text-lg text-center font-medium text-ellipsis overflow-hidden w-[250px] whitespace-nowrap">{doctor.name}</h2>
-                        <hr />
-                        <h2 className="text-gray-300 text-sm text-center font-normal text-ellipsis overflow-hidden w-[250px] whitespace-nowrap">{doctor.speciality}</h2>
-                      </div>
-                      <ul className="flex gap-4 justify-around w-full">
-                        <li className="w-8 h-8 rounded-full border border-gray-300 flex justify-center items-center"><img className="w-4 h-4 relative" src={x} alt="" /></li>
-                        <li className="w-8 h-8 rounded-full border border-gray-300 flex justify-center items-center"><img className="w-4 h-4 relative" src={x} alt="" /></li>
-                        <li className="w-8 h-8 rounded-full border border-gray-300 flex justify-center items-center"><img className="w-4 h-4 relative" src={x} alt="" /></li>
-                      </ul>
-                    </button>
-                  ))}
-                </div>
-                <div className="flex justify-between w-[100%] md:w-[85%] md:mt-4 md:absolute bottom-0 md:bottom-[40%]">
-                  <button
-                    className={`w-[114px] h-[74px] rounded-r-[80px] ${hasDoctorsOnLeft ? 'bg-lime-500' : 'bg-gray-300'} `}
-                    type="button"
-                    onClick={handlePrevClick}
-                    disabled={!hasDoctorsOnLeft}
-                    aria-label="Previous"
-                  >
-                    <ArrowBackIcon className="text-white" />
-                  </button>
 
-                  <button
-                    className={`w-[114px] h-[74px] rounded-l-[80px] ${hasDoctorsOnRight ? 'bg-lime-500' : 'bg-gray-300'}`}
-                    type="button"
-                    onClick={handleNextClick}
-                    disabled={!hasDoctorsOnRight}
-                    aria-label="Next"
-                  >
-                    <ArrowForwardIcon className="text-white" />
-                  </button>
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+            {[
+              { value: stats?.doctors_count ?? doctors.length ?? 8, label: t.hero.statsDoctors },
+              { value: stats?.specialties_count ?? 8, label: t.hero.statsSpecialties },
+              { value: `${stats?.average_rating ?? 4.8} ★`, label: t.hero.statsRating },
+              { value: stats?.appointments_count ?? 0, label: t.hero.statsVisits },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-2xl bg-porcelain dark:bg-nightshift-canvas border border-mist dark:border-nightshift-border p-5"
+              >
+                <div className="text-2xl sm:text-3xl font-extrabold text-tealclinical-dark dark:text-tealclinical-luminous font-mono">
+                  {item.value}
                 </div>
-              </>
-            )}
+                <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1">
+                  {item.label}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      )}
-    </>
+      </section>
+
+      {/* Filter Bar */}
+      <section className="rounded-2xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border p-4 sm:p-5 shadow-sm">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3">
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t.filters.searchPlaceholder}
+            className="lg:col-span-2 px-4 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm focus:outline-none focus:ring-2 focus:ring-tealclinical"
+          />
+
+          <select
+            aria-label={t.filters.allSpecialties}
+            value={specialization}
+            onChange={(e) => setSpecialization(e.target.value)}
+            className="px-3 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm"
+          >
+            <option value="">{t.filters.allSpecialties}</option>
+            {(stats?.specialties || []).map((spec) => (
+              <option key={spec} value={spec}>{spec}</option>
+            ))}
+          </select>
+
+          <select
+            aria-label={t.filters.allCities}
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            className="px-3 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm"
+          >
+            <option value="">{t.filters.allCities}</option>
+            {(stats?.cities || []).map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+
+          <select
+            aria-label={t.filters.maxFee}
+            value={maxFee}
+            onChange={(e) => setMaxFee(e.target.value)}
+            className="px-3 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm"
+          >
+            <option value="">{t.filters.maxFee}</option>
+            <option value="80">&le; $80</option>
+            <option value="100">&le; $100</option>
+            <option value="120">&le; $120</option>
+          </select>
+
+          <select
+            aria-label={t.filters.sortBy}
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            className="px-3 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm"
+          >
+            <option value="rating_desc">{t.filters.sortRating}</option>
+            <option value="fee_asc">{t.filters.sortFeeAsc}</option>
+            <option value="fee_desc">{t.filters.sortFeeDesc}</option>
+            <option value="experience_desc">{t.filters.sortExp}</option>
+          </select>
+        </div>
+      </section>
+
+      {/* Specialist Directory Grid */}
+      <section>
+        {loading && doctors.length === 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4].map((skeleton) => (
+              <div
+                key={skeleton}
+                className="h-96 rounded-2xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border animate-pulse"
+              />
+            ))}
+          </div>
+        ) : doctors.length === 0 ? (
+          <div className="text-center py-16 rounded-2xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border">
+            <p className="text-slate-600 dark:text-slate-300 font-medium mb-4">{t.filters.noResults}</p>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="px-5 py-2.5 rounded-xl bg-tealclinical text-white font-bold text-sm"
+            >
+              {t.filters.resetFilters}
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {doctors.map((rawDoc) => {
+              const doc = localizeDoctor(rawDoc, locale);
+              return (
+                <article
+                  key={doc.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border shadow-sm hover:shadow-md hover:border-tealclinical/60 transition-all"
+                >
+                  <div className="relative h-56 bg-porcelain dark:bg-nightshift-canvas overflow-hidden">
+                    <img
+                      src={getDoctorPortrait(doc)}
+                      alt={doc.displayName}
+                      onError={(e) => {
+                        e.currentTarget.src = '/images/doctors/default-doctor.jpg';
+                      }}
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <span className="absolute top-3 start-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-nightshift-surface/95 text-tealclinical-dark dark:text-tealclinical-luminous shadow-sm">
+                      <span className="w-2 h-2 rounded-full bg-coralvital" />
+                      {t.filters.availableToday}
+                    </span>
+                    <span className="absolute top-3 end-3 px-2.5 py-1 rounded-full text-xs font-bold bg-ink/80 text-white font-mono">
+                      ★ {Number(doc.rating || 4.8).toFixed(1)}
+                    </span>
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="space-y-1.5">
+                      <span className="inline-block px-2.5 py-0.5 rounded-lg text-xs font-bold bg-tealclinical-mint dark:bg-tealclinical/20 text-tealclinical-dark dark:text-tealclinical-luminous">
+                        {doc.displaySpecialty}
+                      </span>
+                      <h2 className="text-lg font-extrabold text-ink dark:text-white leading-snug">
+                        {doc.displayName}
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {doc.displayCity} &bull; {doc.experience_years || 10} {t.filters.yearsExp}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-mist dark:border-nightshift-border flex items-center justify-between gap-2">
+                      <div>
+                        <span className="text-lg font-extrabold font-mono text-ink dark:text-white">
+                          ${Number(doc.fee || 80).toFixed(0)}
+                        </span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400"> {t.filters.perVisit}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/doctors/${doc.id}`}
+                          className="px-3 py-1.5 rounded-xl border border-mist dark:border-nightshift-border text-xs font-bold hover:border-tealclinical transition-colors"
+                        >
+                          {t.filters.viewProfile}
+                        </Link>
+                        <Link
+                          to={`/book?doctorId=${doc.id}`}
+                          className="px-3 py-1.5 rounded-xl bg-tealclinical hover:bg-tealclinical-dark text-white text-xs font-bold transition-colors"
+                        >
+                          {t.filters.bookNow}
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </div>
   );
-}
+};
 
 export default Home;

@@ -1,13 +1,15 @@
 import { configureStore } from '@reduxjs/toolkit';
+import uiReducer from '../features/ui/uiSlice';
 import userReducer from '../features/user/userSlice';
-import doctorReducer from '../features/doctors/doctorsSlice';
-import appointmentReducer from '../features/appointments/appointmentsSlice';
+import doctorsReducer from '../features/doctors/doctorsSlice';
+import appointmentsReducer from '../features/appointments/appointmentsSlice';
 
 const store = configureStore({
   reducer: {
+    ui: uiReducer,
     user: userReducer,
-    doctors: doctorReducer,
-    appointments: appointmentReducer,
+    doctors: doctorsReducer,
+    appointments: appointmentsReducer,
   },
 });
 
