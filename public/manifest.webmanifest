@@ -1,0 +1,26 @@
+{
+  "name": "Health Clinic",
+  "short_name": "Health Clinic",
+  "description": "Modern clinical appointments, specialist directory, OpenFDA & NIH medical reference, and AI Care Navigator.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0D9488",
+  "background_color": "#F6FAFA",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

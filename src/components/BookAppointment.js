@@ -1,162 +1,222 @@
-import dayjs from 'dayjs';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useEffect, useState } from 'react';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import FormControl from '@mui/material/FormControl';
-import Select from '@mui/material/Select';
-import { DemoContainer } from '@mui/x-date-pickers/internals/demo';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { TimePicker } from '@mui/x-date-pickers/TimePicker';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { fetchDoctors } from '../features/doctors/doctorsSlice';
-import { createAppointment } from '../features/appointments/appointmentsSlice';
-import NavigationBar from './NavigationBar';
-import cities from './Cities';
+import { fetchDoctorAvailability, fetchDoctors } from '../features/doctors/doctorsSlice';
+import { createReservation } from '../features/appointments/appointmentsSlice';
+import { demoLogin } from '../features/user/userSlice';
+import { TRANSLATIONS, localizeDoctor } from '../i18n/translations';
 
-function BookAppointment() {
-  const { name, id } = useLocation()?.state?.doctor || {};
-  const navigate = useNavigate();
-  const [selectedDoctor, setSelectedDoctor] = useState('');
-  const [doctorId, setDoctorId] = useState();
-  const [selectedCity, setSelectedCity] = useState('');
-  const [selectedDate, setSelectedDate] = useState(dayjs());
-  const [selectedTime, setSelectedTime] = useState(dayjs());
+const tomorrowIso = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().split('T')[0];
+};
 
-  const fetchedDoctors = useSelector((state) => state.doctors.doctors);
-
+const BookAppointment = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { locale } = useSelector((state) => state.ui);
+  const { user } = useSelector((state) => state.user);
+  const { items: doctors, availability, availabilityLoading } = useSelector((state) => state.doctors);
+  const t = TRANSLATIONS[locale] || TRANSLATIONS.en;
 
-  const handleBookAppointment = () => {
-    const formattedDate = selectedDate.format('YYYY-MM-DD');
-    const formattedTime = selectedTime.format('HH:mm:ss.SSS');
-    const formattedDateTime = `${formattedDate}T${formattedTime}Z`;
-    return formattedDateTime;
-  };
-
-  const handleSelectedCity = (event) => {
-    setSelectedCity(event.target.value);
-  };
-
-  const handleDateChange = (newDate) => {
-    setSelectedDate(newDate);
-  };
-
-  const handleTimeChange = (newTime) => {
-    setSelectedTime(newTime);
-  };
-
-  const handleSelectedDoctor = (event) => {
-    const doctor = event.target.value;
-    const doctorObject = fetchedDoctors.find((doc) => doc.name === doctor);
-    setSelectedDoctor(event.target.value);
-    setDoctorId(doctorObject.id);
-  };
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const dataAppoinment = {
-      appointment_time: handleBookAppointment(),
-      city: selectedCity,
-      doctor_id: doctorId,
-    };
-    dispatch(createAppointment(dataAppoinment));
-    navigate('/myappointment');
-  };
+  const [doctorId, setDoctorId] = useState(searchParams.get('doctorId') || '');
+  const [visitType, setVisitType] = useState('in_person');
+  const [date, setDate] = useState(tomorrowIso());
+  const [timeSlot, setTimeSlot] = useState('');
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (name) {
-      setDoctorId(id);
-      setSelectedDoctor(name);
+    if (doctors.length === 0) {
+      dispatch(fetchDoctors());
     }
-    dispatch(fetchDoctors());
-  }, [dispatch, selectedDoctor, selectedDate, selectedTime, id, name]);
+  }, [dispatch, doctors.length]);
+
+  useEffect(() => {
+    if (!doctorId && doctors.length > 0) {
+      setDoctorId(String(doctors[0].id));
+    }
+  }, [doctorId, doctors]);
+
+  useEffect(() => {
+    if (doctorId && date) {
+      setTimeSlot('');
+      dispatch(fetchDoctorAvailability({ doctorId, date }));
+    }
+  }, [dispatch, doctorId, date]);
+
+  const selectedDoc = doctors.find((d) => String(d.id) === String(doctorId));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!user) {
+      setError(t.booking.loginRequired);
+      return;
+    }
+    if (!doctorId || !date || !timeSlot) {
+      setError('Please select a specialist, date, and available time slot.');
+      return;
+    }
+
+    setSubmitting(true);
+    const result = await dispatch(createReservation({
+      doctor_id: Number(doctorId),
+      date,
+      time_slot: timeSlot,
+      visit_type: visitType,
+      city: selectedDoc?.city || 'Casablanca',
+      notes: notes.trim(),
+    }));
+    setSubmitting(false);
+
+    if (createReservation.fulfilled.match(result)) {
+      setSuccess(t.booking.success);
+      setTimeout(() => navigate('/appointments'), 1100);
+    } else {
+      setError(result.payload || 'Could not confirm reservation.');
+    }
+  };
 
   return (
-    <>
-      <div className="flex flex-row justify-center items-center md:items-end w-[100vw] h-[100vh] overflow-hidden">
-        <div className="md:flex md:w-[15%]">
-          <NavigationBar />
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
+      <div className="rounded-3xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border p-6 sm:p-8 shadow-sm space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-ink dark:text-white">{t.booking.title}</h1>
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">{t.booking.subtitle}</p>
         </div>
-        <div className="flex flex-col h-full items-center md:items-end w-[85%] bg-white justify-center overflow-hidden">
-          <div className="flex h-full flex-col justify-center  items-end gap-12 md:pr-16 pr-0 w-full">
-            <div>
-              <h1 className="md:text-right md:text-slate-800 text-4xl md:text-6xl md:font-bold  font-bold text-center md:font-['Inter'] md:leading-[72px]">Book Appointment</h1>
-            </div>
-            <form className="flex w-full md:max-w-fit flex-col md:flex-row items-center justify-center gap-6 md:pl-8">
-              <FormControl className="flex md:flex-1 flex-none w-full" sx={{ m: 1, minWidth: 200 }}>
-                <InputLabel id="demo-simple-select-helper-label">Select your doctor</InputLabel>
-                <Select
-                  labelId="demo-simple-select-helper-label"
-                  id="demo-simple-select-helper"
-                  value={selectedDoctor}
-                  label="Select doctor"
-                  onChange={handleSelectedDoctor}
-                >
-                  {fetchedDoctors?.map((doctor) => (
-                    <MenuItem
-                      key={doctor.name}
-                      value={doctor.name}
-                    >
-                      {doctor.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <FormControl className="flex md:flex-1 flex-none w-full" sx={{ m: 1, minWidth: 200 }}>
-                <InputLabel id="demo-simple-select-helper-label">Select a city</InputLabel>
-                <Select
-                  labelId="demo-simple-select-helper-label"
-                  id="demo-simple-select-helper"
-                  value={selectedCity}
-                  label="Select doctor"
-                  onChange={handleSelectedCity}
-                >
-                  {cities.map((city) => (
-                    <MenuItem key={city} value={city}>
-                      {city}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-              <div className="flex flex-2 flex-col md:flex-row justify-between gap-8 mb-2 w-full">
-                <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DemoContainer className="w-full" components={['DatePicker']}>
-                    <DatePicker
-                      className="flex flex-1"
-                      label="Select a date"
-                      value={selectedDate}
-                      onChange={handleDateChange}
-                    />
-                  </DemoContainer>
-                  <DemoContainer components={['TimePicker']}>
-                    <TimePicker
-                      className="flex md:flex-1 flex-none"
-                      label="Select a time"
-                      value={selectedTime}
-                      onChange={handleTimeChange}
-                    />
-                  </DemoContainer>
-                </LocalizationProvider>
-              </div>
-            </form>
-            <div className="flex w-full justify-center md:justify-end">
-              <button
-                className="p-4 self-end text-white bg-lime-500 rounded-r-[80px] rounded-l-[80px]"
-                type="submit"
-                onClick={handleSubmit}
-                aria-label="Next"
+
+        {!user && (
+          <div className="p-4 rounded-2xl bg-tealclinical-mint/60 dark:bg-tealclinical/15 border border-tealclinical/30 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span className="font-medium">{t.booking.loginRequired}</span>
+            <button
+              type="button"
+              onClick={() => dispatch(demoLogin())}
+              className="px-4 py-2 rounded-xl bg-tealclinical text-white text-xs font-bold"
+            >
+              {t.nav.demo}
+            </button>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <label className="block space-y-1.5" htmlFor="booking-doctor">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.booking.selectDoctor}</span>
+              <select
+                id="booking-doctor"
+                value={doctorId}
+                onChange={(e) => setDoctorId(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm font-medium"
               >
-                Book Appointment
-              </button>
+                {doctors.map((raw) => {
+                  const d = localizeDoctor(raw, locale);
+                  return (
+                    <option key={d.id} value={d.id}>
+                      {d.displayName} — {d.displaySpecialty} (${Number(d.fee || 80).toFixed(0)})
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+
+            <label className="block space-y-1.5" htmlFor="booking-date">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.booking.date}</span>
+              <input
+                id="booking-date"
+                type="date"
+                min={new Date().toISOString().split('T')[0]}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm font-mono"
+              />
+            </label>
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.booking.visitType}</span>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { key: 'in_person', label: t.booking.inPerson },
+                { key: 'telehealth', label: t.booking.telehealth },
+              ].map((mode) => (
+                <button
+                  key={mode.key}
+                  type="button"
+                  onClick={() => setVisitType(mode.key)}
+                  className={`py-3 px-4 rounded-xl border text-sm font-bold transition-colors ${
+                    visitType === mode.key
+                      ? 'bg-tealclinical text-white border-tealclinical'
+                      : 'bg-porcelain dark:bg-nightshift-canvas border-mist dark:border-nightshift-border hover:border-tealclinical'
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
+
+          <div className="space-y-2.5">
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.booking.timeSlots}</span>
+            {availabilityLoading ? (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <div key={n} className="h-10 rounded-xl bg-porcelain dark:bg-nightshift-canvas animate-pulse" />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                {(availability?.slots || []).map((slot) => (
+                  <button
+                    key={slot.time}
+                    type="button"
+                    disabled={!slot.available}
+                    onClick={() => setTimeSlot(slot.time)}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-mono font-bold border transition-all ${
+                      !slot.available
+                        ? 'bg-slate-100 dark:bg-slate-800/60 text-slate-400 border-transparent cursor-not-allowed line-through'
+                        : timeSlot === slot.time
+                          ? 'bg-tealclinical text-white border-tealclinical shadow-sm'
+                          : 'bg-porcelain dark:bg-nightshift-canvas border-mist dark:border-nightshift-border hover:border-tealclinical'
+                    }`}
+                  >
+                    {slot.time} {!slot.available ? `(${t.booking.booked})` : ''}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <label className="block space-y-1.5" htmlFor="booking-notes">
+            <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.booking.notes}</span>
+            <textarea
+              id="booking-notes"
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder={t.booking.notesPlaceholder}
+              className="w-full px-4 py-2.5 rounded-xl border border-mist dark:border-nightshift-border bg-porcelain dark:bg-nightshift-canvas text-sm"
+            />
+          </label>
+
+          {error && <p className="text-sm font-semibold text-coralvital">{error}</p>}
+          {success && <p className="text-sm font-semibold text-tealclinical-dark dark:text-tealclinical-luminous">{success}</p>}
+
+          <button
+            type="submit"
+            disabled={submitting || !timeSlot}
+            className="w-full py-3.5 rounded-2xl bg-tealclinical hover:bg-tealclinical-dark disabled:opacity-50 text-white font-bold text-sm shadow-sm transition-colors"
+          >
+            {t.booking.confirm}
+          </button>
+        </form>
       </div>
-    </>
+    </div>
   );
-}
+};
 
 export default BookAppointment;

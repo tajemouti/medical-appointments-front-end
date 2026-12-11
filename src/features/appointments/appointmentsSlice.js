@@ -1,92 +1,90 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { apiRequest } from '../../api/client';
 
-const url = 'https://medical-appointments-booking-wizard.onrender.com/api/v1/appointments';
-
-const createAppointment = createAsyncThunk('user/createAppointment', async (data) => {
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${JSON.parse(localStorage.getItem('user'))?.token}`,
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
+export const fetchReservations = createAsyncThunk(
+  'appointments/fetchAll',
+  async (status, { rejectWithValue }) => {
+    try {
+      const suffix = status ? `?status=${encodeURIComponent(status)}` : '';
+      return await apiRequest(`/api/v1/reservations${suffix}`);
+    } catch (err) {
+      return rejectWithValue(err.message);
     }
+  },
+);
 
-    return await response.json();
-  } catch (error) {
-    return { error: error.message };
-  }
-});
-
-const fetchAppointments = createAsyncThunk('doctors/fetchAppointments', async () => {
-  try {
-    const headers = {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${JSON.parse(localStorage.getItem('user'))?.token}`,
-    };
-
-    const response = await fetch(url, {
-      headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
+export const createReservation = createAsyncThunk(
+  'appointments/create',
+  async (payload, { rejectWithValue }) => {
+    try {
+      return await apiRequest('/api/v1/reservations', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      return rejectWithValue(err.message);
     }
+  },
+);
 
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    return { error: error.message };
-  }
-});
+export const updateReservation = createAsyncThunk(
+  'appointments/update',
+  async ({ id, changes }, { rejectWithValue }) => {
+    try {
+      return await apiRequest(`/api/v1/reservations/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(changes),
+      });
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  },
+);
 
-const initialState = {
-  isLoading: false,
-  appointments: [],
-  appointment: {},
-  createAppointmentMsg: {},
-  deleteAppointmentMsg: {},
-  error: undefined,
-};
+export const deleteReservation = createAsyncThunk(
+  'appointments/delete',
+  async (id, { rejectWithValue }) => {
+    try {
+      await apiRequest(`/api/v1/reservations/${id}`, { method: 'DELETE' });
+      return id;
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  },
+);
 
-const appointmentSlice = createSlice({
+const appointmentsSlice = createSlice({
   name: 'appointments',
-  initialState,
+  initialState: {
+    items: [],
+    loading: false,
+    error: null,
+  },
+  reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchAppointments.pending, (state) => {
-        state.isLoading = true;
+      .addCase(fetchReservations.pending, (state) => {
+        state.loading = true;
+        state.error = null;
       })
-      .addCase(fetchAppointments.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.appointments = action.payload;
+      .addCase(fetchReservations.fulfilled, (state, action) => {
+        state.loading = false;
+        state.items = Array.isArray(action.payload) ? action.payload : [];
       })
-      .addCase(fetchAppointments.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.error.message;
+      .addCase(fetchReservations.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
-      .addCase(createAppointment.pending, (state) => {
-        state.isLoading = true;
+      .addCase(createReservation.fulfilled, (state, action) => {
+        state.items = [action.payload, ...state.items];
       })
-      .addCase(createAppointment.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.createAppointmentMsg = action.payload;
+      .addCase(updateReservation.fulfilled, (state, action) => {
+        state.items = state.items.map((item) => (item.id === action.payload.id ? action.payload : item));
       })
-      .addCase(createAppointment.rejected, (state, action) => {
-        state.isLoading = false;
-        state.error = action.error.message;
+      .addCase(deleteReservation.fulfilled, (state, action) => {
+        state.items = state.items.filter((item) => item.id !== action.payload);
       });
   },
-
 });
 
-export {
-  fetchAppointments,
-  createAppointment,
-};
-export default appointmentSlice.reducer;
+export default appointmentsSlice.reducer;

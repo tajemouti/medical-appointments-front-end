@@ -1,77 +1,63 @@
-import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { Route, Routes } from 'react-router-dom';
-import Login from './components/Login';
-import SignUp from './components/SignUp';
-import './App.css';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { onSlowRequestChange } from './api/client';
+import { setWakeUpVisible } from './features/ui/uiSlice';
+import Navbar from './components/Navbar';
+import WakeUpBanner from './components/WakeUpBanner';
+import Footer from './components/Footer';
 import Home from './components/Home';
-import ProtectedRoute from './utils/ProtectedRoute';
+import DoctorDetails from './components/DoctorDetails';
 import BookAppointment from './components/BookAppointment';
 import MyAppointments from './components/MyAppointments';
-import AddDoctor from './components/AddDoctor';
-import DeleteDoctor from './components/DeleteDoctor';
+import ManageDoctors from './components/ManageDoctors';
+import HealthReference from './components/HealthReference';
+import AiNavigator from './components/AiNavigator';
+import AuthPage from './components/AuthPage';
 
-const theme = createTheme({
-  palette: {
-    primary: {
-      main: '#97BF0F',
-    },
-    secondary: {
-      main: '#1F2937',
-    },
-  },
-});
+const App = () => {
+  const dispatch = useDispatch();
+  const { locale, theme } = useSelector((state) => state.ui);
 
-function App() {
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  }, [locale]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
+  useEffect(() => onSlowRequestChange((isSlow) => {
+    dispatch(setWakeUpVisible(isSlow));
+  }), [dispatch]);
+
   return (
-    <ThemeProvider theme={theme}>
-      <Routes>
-        {/* public Routes */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<SignUp />} />
-        {/* private Routes */}
-        <Route
-          path="/"
-          element={(
-            <ProtectedRoute>
-              <Home />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path="/bookappointment"
-          element={(
-            <ProtectedRoute>
-              <BookAppointment />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path="/myappointment"
-          element={(
-            <ProtectedRoute>
-              <MyAppointments />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path="/add-doctor"
-          element={(
-            <ProtectedRoute>
-              <AddDoctor />
-            </ProtectedRoute>
-          )}
-        />
-        <Route
-          path="/delete-doctor"
-          element={(
-            <ProtectedRoute>
-              <DeleteDoctor />
-            </ProtectedRoute>
-          )}
-        />
-      </Routes>
-    </ThemeProvider>
+    <BrowserRouter>
+      <div className="min-h-screen flex flex-col bg-porcelain dark:bg-nightshift-canvas text-ink dark:text-slate-100">
+        <Navbar />
+        <WakeUpBanner />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/doctors/:id" element={<DoctorDetails />} />
+            <Route path="/book" element={<BookAppointment />} />
+            <Route path="/book-appointment" element={<BookAppointment />} />
+            <Route path="/appointments" element={<MyAppointments />} />
+            <Route path="/my-appointments" element={<MyAppointments />} />
+            <Route path="/health-reference" element={<HealthReference />} />
+            <Route path="/ai-navigator" element={<AiNavigator />} />
+            <Route path="/manage-doctors" element={<ManageDoctors />} />
+            <Route path="/add-doctor" element={<ManageDoctors />} />
+            <Route path="/delete-doctor" element={<ManageDoctors />} />
+            <Route path="/login" element={<AuthPage />} />
+            <Route path="/signup" element={<AuthPage />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </BrowserRouter>
   );
-}
+};
 
 export default App;
