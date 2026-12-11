@@ -1,10 +1,10 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { apiRequest } from '../../api/client';
 
-export const fetchDoctors = createAsyncThunk('doctors/fetchAll', async (params = {}, { rejectWithValue }) => {
+export const fetchDoctors = createAsyncThunk('doctors/fetchAll', async (params, { rejectWithValue }) => {
   try {
     const query = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
+    Object.entries(params || {}).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {
         query.set(key, String(value));
       }

@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-test-lint:
-    name: CI / Build, Test & Lint
+    name: Build, Test & Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,7 +16,7 @@ jobs:
           node-version: "22.x"
           cache: npm
       - name: Install Dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci
       - name: Run Linter
         run: npm run lint
       - name: Run Unit Tests

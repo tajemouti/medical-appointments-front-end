@@ -3,7 +3,7 @@ import { apiRequest } from '../../api/client';
 
 export const fetchReservations = createAsyncThunk(
   'appointments/fetchAll',
-  async (status = '', { rejectWithValue }) => {
+  async (status, { rejectWithValue }) => {
     try {
       const suffix = status ? `?status=${encodeURIComponent(status)}` : '';
       return await apiRequest(`/api/v1/reservations${suffix}`);
