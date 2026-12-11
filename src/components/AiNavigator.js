@@ -177,7 +177,7 @@ const AiNavigator = () => {
                         <img
                           src={getDoctorPortrait(doc)}
                           alt={doc.displayName}
-                          className="w-12 h-12 rounded-xl object-cover object-top"
+                          className="w-14 h-14 aspect-square rounded-xl object-cover object-[50%_18%] shrink-0"
                         />
                         <div>
                           <div className="font-bold text-sm">{doc.displayName}</div>

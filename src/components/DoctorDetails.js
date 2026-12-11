@@ -62,14 +62,14 @@ const DoctorDetails = () => {
 
       <section className="rounded-3xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border overflow-hidden shadow-sm">
         <div className="grid md:grid-cols-12">
-          <div className="md:col-span-5 bg-porcelain dark:bg-nightshift-canvas">
+          <div className="md:col-span-5 aspect-[4/3] md:aspect-auto bg-porcelain dark:bg-nightshift-canvas overflow-hidden">
             <img
               src={getDoctorPortrait(doc)}
               alt={doc.displayName}
               onError={(e) => {
                 e.currentTarget.src = '/images/doctors/default-doctor.jpg';
               }}
-              className="w-full h-full min-h-[300px] max-h-[420px] object-cover object-top"
+              className="w-full h-full md:min-h-[340px] max-h-[440px] object-cover object-[50%_18%]"
             />
           </div>
           <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">

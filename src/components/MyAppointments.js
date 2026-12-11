@@ -142,7 +142,7 @@ const MyAppointments = () => {
                         onError={(e) => {
                           e.currentTarget.src = '/images/doctors/default-doctor.jpg';
                         }}
-                        className="w-16 h-16 rounded-2xl object-cover object-top shrink-0"
+                        className="w-16 h-16 aspect-square rounded-2xl object-cover object-[50%_18%] shrink-0"
                       />
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">

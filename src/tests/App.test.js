@@ -36,19 +36,22 @@ describe('Health Clinic Frontend', () => {
     jest.resetAllMocks();
   });
 
-  test('renders Navbar with Health Clinic brand and Swagger API Docs link', () => {
+  test('renders Navbar with concise single-line links and Footer with Swagger & GitHub icon', () => {
     const store = createTestStore();
     render(
       <Provider store={store}>
         <MemoryRouter>
           <Navbar />
+          <Footer />
         </MemoryRouter>
       </Provider>,
     );
 
-    expect(screen.getByText(/Clinic/i)).toBeInTheDocument();
-    expect(screen.getByText(/Health Reference/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Clinic/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Doctors').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Reference').length).toBeGreaterThan(0);
     expect(screen.getByText(/API Docs \(Swagger\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('GitHub')).toBeInTheDocument();
   });
 
   test('switches locale to Arabic (RTL) and displays Arabic footer credit', () => {

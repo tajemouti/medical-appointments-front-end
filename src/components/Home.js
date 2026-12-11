@@ -207,14 +207,14 @@ const Home = () => {
                   key={doc.id}
                   className="group flex flex-col overflow-hidden rounded-2xl bg-white dark:bg-nightshift-surface border border-mist dark:border-nightshift-border shadow-sm hover:shadow-md hover:border-tealclinical/60 transition-all"
                 >
-                  <div className="relative h-56 bg-porcelain dark:bg-nightshift-canvas overflow-hidden">
+                  <div className="relative aspect-[4/3] bg-porcelain dark:bg-nightshift-canvas overflow-hidden">
                     <img
                       src={getDoctorPortrait(doc)}
                       alt={doc.displayName}
                       onError={(e) => {
                         e.currentTarget.src = '/images/doctors/default-doctor.jpg';
                       }}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover object-[50%_18%] group-hover:scale-105 transition-transform duration-300"
                     />
                     <span className="absolute top-3 start-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-white/95 dark:bg-nightshift-surface/95 text-tealclinical-dark dark:text-tealclinical-luminous shadow-sm">
                       <span className="w-2 h-2 rounded-full bg-coralvital" />

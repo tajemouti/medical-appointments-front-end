@@ -142,13 +142,13 @@ const ManageDoctors = () => {
 
           <div className="space-y-2">
             <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{t.manage.portrait}</span>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-5 gap-2">
               {DOCTOR_PORTRAITS.map((portrait) => (
                 <button
                   key={portrait.key}
                   type="button"
                   onClick={() => setForm({ ...form, image_key: portrait.key })}
-                  className={`relative rounded-xl overflow-hidden border-2 transition-all ${
+                  className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all ${
                     form.image_key === portrait.key
                       ? 'border-tealclinical ring-2 ring-tealclinical/40'
                       : 'border-transparent opacity-75 hover:opacity-100'
@@ -157,7 +157,7 @@ const ManageDoctors = () => {
                   <img
                     src={`/images/doctors/${portrait.key}`}
                     alt={portrait.labels[locale] || portrait.labels.en}
-                    className="w-full h-16 object-cover object-top"
+                    className="w-full h-full object-cover object-[50%_18%]"
                   />
                 </button>
               ))}
@@ -192,7 +192,7 @@ const ManageDoctors = () => {
                       onError={(e) => {
                         e.currentTarget.src = '/images/doctors/default-doctor.jpg';
                       }}
-                      className="w-12 h-12 rounded-xl object-cover object-top"
+                      className="w-14 h-14 aspect-square rounded-xl object-cover object-[50%_18%] shrink-0"
                     />
                     <div>
                       <div className="font-bold text-sm flex items-center gap-2">
